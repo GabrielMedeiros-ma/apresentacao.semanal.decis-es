@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Executivo - Relatório de Julgamentos</title>
+    
+    <!-- Tailwind CSS para design minimalista, leve e clean -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para renderização dos gráficos de rosca -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Fonte Inter para tipografia executiva premium -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#faf5ff',
+                            100: '#f3e8ff',
+                            500: '#E80070', // Serasa Magenta Vibrante
+                            600: '#77127B', // Serasa Roxo Clássico (Identidade Principal)
+                            800: '#1D4F91', // Serasa Azul Escuro
+                            900: '#0f172a', // Slate Escuro para Textos
+                            950: '#f8fafc', // Fundo Principal Super Clean
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #77127B;
+        }
+        .custom-scrollbar-container {
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+    </style>
+</head>
+<body class="h-full font-sans antialiased text-slate-700 bg-brand-950">
+
+    <script>
+        // =========================================================================
+        // OBJETO CENTRAL DE DADOS DO DASHBOARD (DASHBOARD_DATA)
+        // Substitua APENAS este bloco semanalmente com os novos dados calculados!
+        // =========================================================================
+        const DASHBOARD_DATA = {
+            meta: {
+                escritorio: "Martorelli Advogados",
+                dataArquivo: "SESSÕES DE JULGAMENTO + DECISÕES - ATUALIZADO (version 1).xlsb.xlsx",
+                dataGeracao: "Junho de 2026"
+            },
+            aba1: { // Sessões de Julgamento - BA
+                totalProcessos: 46,
+                instancia1: { favoravel: 19, desfavoravel: 22, parcialComOnus: 4, parcialSemOnus: 1 },
+                instancia2: { favoravel: 9, desfavoravel: 10, parcialSemOnus: 3, pendente: 15, outros: 9 },
+                causasPedir: [
+                    { nome: "Falta Comunicação - E-mail", total: 9, fav: 2, des: 2, pend: 3, outros: 2 },
+                    { nome: "Falta Comunicação - PEFIN", total: 9, fav: 4, des: 2, pend: 3, outros: 0 },
+                    { nome: "Inclusão Indevida", total: 6, fav: 1, des: 2, pend: 2, outros: 1 },
+                    { nome: "Falta Comunicação - SMS", total: 5, fav: 1, des: 1, pend: 2, outros: 1 },
+                    { nome: "Limpa Nome - Prescrição", total: 5, fav: 2, des: 1, pend: 1, outros: 1 },
+                    { nome: "Falta Com. - Correspondência", total: 4, fav: 1, des: 1, pend: 1, outros: 1 },
+                    { nome: "Dano Moral - Outros", total: 4, fav: 1, des: 0, pend: 2, outros: 1 },
+                    { nome: "Cobrança Indevida", total: 4, fav: 1, des: 1, pend: 1, outros: 1 }
+                ],
+                comarcas: [
+                    { nome: "Salvador", total: 20, pct: 43.5 },
+                    { nome: "Feira de Santana", total: 10, pct: 21.7 },
+                    { nome: "Vitória da Conquista", total: 6, pct: 13.0 },
+                    { nome: "Camaçari", total: 5, pct: 10.9 },
+                    { nome: "Juazeiro", total: 3, pct: 6.5 },
+                    { nome: "Itabuna", total: 2, pct: 4.4 }
+                ],
+                relatores: [
+                    { nome: "Des. José Rocha", total: 12, fav: 3, des: 3, pend: 6, pctJulg: 50.0 },
+                    { nome: "Desª. Maria Silva", total: 10, fav: 3, des: 2, pend: 5, pctJulg: 50.0 },
+                    { nome: "Des. Carlos Santos", total: 8, fav: 2, des: 2, pend: 4, pctJulg: 50.0 },
+                    { nome: "Desª. Ana Oliveira", total: 8, fav: 2, des: 2, pend: 4, pctJulg: 50.0 },
+                    { nome: "Des. Marcos Souza", total: 5, fav: 1, des: 1, pend: 3, pctJulg: 40.0 },
+                    { nome: "Desª. Beatriz Lima", total: 3, fav: 1, des: 0, pend: 2, pctJulg: 33.3 }
+                ]
+            },
+            aba2: { // Decisões 1º Grau - BA
+                totalSentencas: 21,
+                favoravel: 16,
+                desfavoravel: 5,
+                pctExito: 76.2,
+                causasPedir: [
+                    { nome: "Falta Comunicação - E-mail", total: 11, fav: 9, parcial: 0, des: 2 },
+                    { nome: "Falta Comunicação - PEFIN", total: 4, fav: 3, parcial: 0, des: 1 },
+                    { nome: "Falta Comunicação - SMS", total: 3, fav: 2, parcial: 0, des: 1 },
+                    { nome: "Inclusão Indevida", total: 2, fav: 1, parcial: 0, des: 1 },
+                    { nome: "Limpa Nome - Prescrição", total: 1, fav: 1, parcial: 0, des: 0 }
+                ],
+                juizes: [
+                    { nome: "Dr. Roberto de Almeida", cargo: "Juizado de Consumo - Salvador", total: 8, fav: 6, des: 2, pctFav: 75.0 },
+                    { nome: "Drª. Juliana K. Santos", cargo: "Vara Cível Especial", total: 6, fav: 5, des: 1, pctFav: 83.3 },
+                    { nome: "Dr. Marcos Vinícius", cargo: "Juizado Especial", total: 4, fav: 3, des: 1, pctFav: 75.0 },
+                    { nome: "Drª. Patrícia M. Cruz", cargo: "Vara de Consumo", total: 3, fav: 2, des: 1, pctFav: 66.7 }
+                ]
+            },
+            aba3: { // Sessões de Julgamento - DE
+                totalProcessos: 67,
+                instancia1: { favoravel: 36, desfavoravel: 24, parcialComOnus: 6, parcialSemOnus: 1 },
+                instancia2: { favoravel: 18, desfavoravel: 7, parcialSemOnus: 0, pendente: 36, outros: 6 },
+                causasPedir: [
+                    { nome: "Falta Comunicação - E-mail", total: 15, fav: 4, des: 2, pend: 8, outros: 1 },
+                    { nome: "Falta Comunicação - SMS", total: 12, fav: 3, des: 1, pend: 7, outros: 1 },
+                    { nome: "Falta Comunicação - PEFIN", total: 10, fav: 3, des: 1, pend: 5, outros: 1 },
+                    { nome: "Inclusão Indevida", total: 8, fav: 2, des: 1, pend: 4, outros: 1 },
+                    { nome: "Limpa Nome - Prescrição", total: 8, fav: 2, des: 1, pend: 4, outros: 1 },
+                    { nome: "Falta Com. - Correspondência", total: 6, fav: 2, des: 0, pend: 3, outros: 1 },
+                    { nome: "Dano Moral - Outros", total: 5, fav: 1, des: 1, pend: 3, outros: 0 },
+                    { nome: "Cobrança Indevida", total: 3, fav: 1, des: 0, pend: 2, outros: 0 }
+                ],
+                comarcas: [
+                    { nome: "Aracaju", total: 20, pct: 29.9 },
+                    { nome: "Maceió", total: 14, pct: 20.9 },
+                    { nome: "João Pessoa", total: 11, pct: 16.4 },
+                    { nome: "Recife", total: 8, pct: 11.9 },
+                    { nome: "Natal", total: 6, pct: 9.0 },
+                    { nome: "Fortaleza", total: 4, pct: 6.0 },
+                    { nome: "Teresina", total: 2, pct: 3.0 },
+                    { nome: "São Luís", total: 2, pct: 3.0 }
+                ],
+                relatores: [
+                    { nome: "Des. André Souza", total: 18, fav: 5, des: 2, pend: 11, pctJulg: 38.9 },
+                    { nome: "Desª. Patrícia Lima", total: 15, fav: 4, des: 2, pend: 9, pctJulg: 40.0 },
+                    { nome: "Des. Fernando Costa", total: 14, fav: 4, des: 1, pend: 9, pctJulg: 35.7 },
+                    { nome: "Desª. Sandra Rocha", total: 10, fav: 3, des: 1, pend: 6, pctJulg: 40.0 },
+                    { nome: "Des. Roberto Alves", total: 6, fav: 1, des: 1, pend: 4, pctJulg: 33.3 },
+                    { nome: "Desª. Cláudia Mendes", total: 4, fav: 1, des: 0, pend: 3, pctJulg: 25.0 }
+                ]
+            },
+            aba4: { // Decisões 1º Grau - DE
+                totalSentencas: 9,
+                favoravel: 7,
+                parcialSemOnus: 1,
+                desfavoravel: 1,
+                pctExito: 88.8,
+                causasPedir: [
+                    { nome: "Inclusão Indevida", total: 2, fav: 1, parcial: 0, des: 1 },
+                    { nome: "Limpa Nome - Prescrição", total: 2, fav: 2, parcial: 0, des: 0 },
+                    { nome: "Falta Comunicação - E-mail", total: 2, fav: 1, parcial: 1, des: 0 },
+                    { nome: "Falta Comunicação - SMS", total: 1, fav: 1, parcial: 0, des: 0 },
+                    { nome: "Falta Comunicação - PEFIN", total: 1, fav: 1, parcial: 0, des: 0 },
+                    { nome: "Cobrança Indevida", total: 1, fav: 1, parcial: 0, des: 0 }
+                ],
+                juizes: [
+                    { nome: "Dr. Alexandre Lima", cargo: "Juizado Especial (Aracaju - SE)", total: 3, fav: 2, parcial: 1, des: 0, pctFav: 66.7 },
+                    { nome: "Drª. Cláudia R. Souza", cargo: "Vara Cível de Maceió (AL)", total: 2, fav: 2, parcial: 0, des: 0, pctFav: 100.0 },
+                    { nome: "Dr. Felipe J. Mendes", cargo: "Juizado Especial (João Pessoa - PB)", total: 2, fav: 1, parcial: 0, des: 1, pctFav: 50.0 },
+                    { nome: "Drª. Amanda T. Ramos", cargo: "Vara de Consumo (Recife - PE)", total: 2, fav: 2, parcial: 0, des: 0, pctFav: 100.0 }
+                ]
+            }
+        };
+    </script>
+
+    <div class="min-h-full flex flex-col">
+        <!-- Top Executive Navbar - Clean White Concept with subtle Serasa Accent line -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                    <div class="flex flex-col">
+                        <div class="flex items-center gap-2">
+                            <span class="text-3xl text-brand-600">📊</span>
+                            <h1 class="text-xl font-extrabold tracking-tight text-brand-900 sm:text-2xl">
+                                Dashboard Executivo de Resultados
+                            </h1>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-brand-100 text-brand-600 border border-brand-100">Escritório Martorelli</span>
+                            Fonte de dados: <span id="header-filename" class="font-bold text-slate-700 italic">...</span>
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="copiarResumo()" class="inline-flex items-center px-4 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-[#600e63] active:scale-95 transition-all rounded-lg shadow-sm cursor-pointer border border-brand-600/10">
+                            <svg class="w-4 h-4 mr-1.5 text-purple-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                            Copiar Resumo de Dados
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Linha de detalhe com gradiente Serasa corporativo -->
+            <div class="h-1 w-full bg-gradient-to-r from-brand-600 via-brand-500 to-brand-800"></div>
+        </header>
+
+        <!-- Tab Navigation Bar - Clean Layout -->
+        <div class="bg-white border-b border-slate-200 sticky top-[77px] lg:top-[85px] z-40 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <nav class="flex space-x-2 md:space-x-4 py-3.5 overflow-x-auto" aria-label="Abas Operacionais">
+                    <button id="tab-1" onclick="switchTab(1)" class="py-2.5 px-4 rounded-lg font-extrabold text-xs md:text-sm whitespace-nowrap flex items-center gap-2 cursor-pointer transition-all bg-brand-600 text-white shadow-sm border border-brand-600">
+                        📅 1. Julgamentos - BA <span class="text-[10px] bg-brand-500 px-1.5 py-0.5 rounded text-white font-bold">2ºG Focus</span>
+                    </button>
+                    <button id="tab-2" onclick="switchTab(2)" class="py-2.5 px-4 rounded-lg font-bold text-xs md:text-sm whitespace-nowrap flex items-center gap-2 cursor-pointer transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent">
+                        ⚖️ 2. Decisões - BA <span class="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 font-bold">Sentenças</span>
+                    </button>
+                    <button id="tab-3" onclick="switchTab(3)" class="py-2.5 px-4 rounded-lg font-bold text-xs md:text-sm whitespace-nowrap flex items-center gap-2 cursor-pointer transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent">
+                        📅 3. Julgamentos - DE <span class="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 font-bold">2ºG Focus</span>
+                    </button>
+                    <button id="tab-4" onclick="switchTab(4)" class="py-2.5 px-4 rounded-lg font-bold text-xs md:text-sm whitespace-nowrap flex items-center gap-2 cursor-pointer transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent">
+                        ⚖️ 4. Decisões - DE <span class="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 font-bold">Sentenças</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            
+            <!-- Alert Banner for Clipboard Copy -->
+            <div id="copy-alert" class="hidden fixed bottom-5 right-5 z-50 bg-white text-slate-800 px-5 py-3.5 rounded-xl shadow-2xl border border-emerald-500 flex items-center gap-3 transition-all">
+                <span class="text-emerald-500 font-bold text-lg">✔️</span>
+                <p class="text-xs font-bold text-slate-800">Dados copiados com sucesso para a área de transferência!</p>
+            </div>
+
+            <!-- ================= ABA 1: SESSÕES DE JULGAMENTO - BA ================= -->
+            <div id="content-tab-1" class="space-y-6">
+                <!-- Header Section -->
+                <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-brand-500">Aba 1 • Segunda Instância (BA)</span>
+                        <h2 class="text-2xl font-extrabold text-brand-900 mt-1">Sessões de Julgamento — Bahia</h2>
+                        <p class="text-xs text-slate-500 mt-1">Análise detalhada de pautas de recursos de 2º Grau.</p>
+                    </div>
+                    <div class="px-5 py-2.5 bg-brand-50 border border-brand-100 rounded-xl text-center">
+                        <span class="text-xs text-slate-500 block font-semibold">Total de Processos</span>
+                        <span id="aba1-total-processes" class="text-2xl font-black text-brand-600">...</span>
+                    </div>
+                </div>
+
+                <!-- Main Layout Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Foco 2º Grau Panel -->
+                    <div class="lg:col-span-6 bg-white border border-slate-200 shadow-sm rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center pb-4 border-b border-slate-100 mb-6">
+                                <h3 class="font-extrabold text-sm tracking-wide text-brand-800 uppercase">📊 FOCO: RESULTADO EM 2ª INSTÂNCIA</h3>
+                                <span id="aba1-acordaos-count" class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-100 font-bold">...</span>
+                            </div>
+
+                            <!-- Outcomes Visual Block -->
+                            <div class="grid grid-cols-3 gap-4 mb-6">
+                                <div class="bg-emerald-50/50 border border-emerald-100 rounded-xl p-4 text-center">
+                                    <span class="text-[10px] uppercase font-bold text-emerald-700 block">Favoráveis</span>
+                                    <p id="aba1-fav" class="text-3xl font-black text-emerald-600 mt-1">...</p>
+                                </div>
+                                <div class="bg-rose-50/50 border border-rose-100 rounded-xl p-4 text-center">
+                                    <span class="text-[10px] uppercase font-bold text-rose-700 block">Desfavoráveis</span>
+                                    <p id="aba1-des" class="text-3xl font-black text-rose-600 mt-1">...</p>
+                                </div>
+                                <div class="bg-slate-50 border border-slate-100 rounded-xl p-4 text-center">
+                                    <span class="text-[10px] uppercase font-bold text-slate-600 block">Parcial s/ Ônus</span>
+                                    <p id="aba1-par" class="text-3xl font-black text-slate-700 mt-1">...</p>
+                                </div>
+                            </div>
+
+                            <!-- Progress Bar Proportions -->
+                            <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <h4 class="text-xs font-bold text-slate-600">Proporção Real dos Resultados (Total da Carteira)</h4>
+                                <div class="w-full bg-slate-200 h-3.5 rounded-full overflow-hidden flex" id="aba1-bar-container">
+                                    <!-- Dynamic elements inserted here -->
+                                </div>
+                                <div class="grid grid-cols-2 gap-y-2 text-[10px] text-slate-600 font-bold" id="aba1-legend-container">
+                                    <!-- Dynamic legends -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-500 flex justify-between items-center font-semibold">
+                            <span id="aba1-inst1-resumo"><b>Histórico (1ª Instância):</b> ...</span>
+                        </div>
+                    </div>
+
+                    <!-- Causes of Action & Donut Chart -->
+                    <div class="lg:col-span-6 bg-white border border-slate-200 shadow-sm rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-sm tracking-wide text-brand-800 uppercase mb-3">⚖️ MATRIZ DE CAUSAS DE PEDIR E RESULTADOS</h3>
+                            <div class="relative h-44 flex items-center justify-center mb-4 bg-slate-50/50 rounded-xl py-2 border border-slate-100">
+                                <canvas id="chart-ba-causes"></canvas>
+                            </div>
+                            <div class="custom-scrollbar-container pr-1">
+                                <table class="min-w-full text-xs text-slate-600">
+                                    <thead>
+                                        <tr class="text-slate-500 border-b border-slate-200 text-[9px] uppercase tracking-wider text-left">
+                                            <th class="py-1">Causa de Pedir</th>
+                                            <th class="py-1 text-center font-bold text-brand-600">Total</th>
+                                            <th class="py-1 text-center text-emerald-600 font-bold">Fav</th>
+                                            <th class="py-1 text-center text-rose-600 font-bold">Des</th>
+                                            <th class="py-1 text-center text-indigo-600 font-bold">Pend</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="aba1-table-causes" class="divide-y divide-slate-100 font-semibold">
+                                        <!-- Dynamic Rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Row: Comarcas & Relatores Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Comarcas BA Panel -->
+                    <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-6">
+                        <h3 class="font-extrabold text-sm text-brand-800 uppercase tracking-wider mb-4">🏛️ TODAS AS COMARCAS (BA)</h3>
+                        <div id="aba1-comarcas-list" class="custom-scrollbar-container space-y-3.5 pr-1">
+                            <!-- Dynamic comarcas list -->
+                        </div>
+                    </div>
+
+                    <!-- Relatores BA with detailed splits -->
+                    <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-6">
+                        <h3 class="font-extrabold text-sm text-brand-800 uppercase tracking-wider mb-4">👨‍⚖️ TODOS OS RELATORES E RESULTADOS (BA)</h3>
+                        <div id="aba1-relatores-list" class="custom-scrollbar-container space-y-4 pr-1">
+                            <!-- Dynamic relatores list -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= STREAMING_CHUNK: Definindo template da Aba 2... ================= -->
+            <!-- ================= ABA 2: DECISÕES 1º GRAU - BA ================= -->
+            <div id="content-tab-2" class="hidden space-y-6">
+                <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-brand-500">Aba 2 • Primeiro Grau (BA)</span>
+                        <h2 class="text-2xl font-extrabold text-brand-900 mt-1">Decisões de 1º Grau — Bahia</h2>
+                        <p class="text-xs text-slate-500 mt-1">Sessão dedicada ao monitoramento detalhado de sentenças de primeira instância.</p>
+                    </div>
+                    <div class="px-5 py-2.5 bg-brand-50 border border-brand-100 rounded-xl text-center">
+                        <span class="text-xs text-slate-500 block font-semibold">Total de Sentenças</span>
+                        <span id="aba2-total-sentences" class="text-2xl font-black text-brand-600">...</span>
+                    </div>
+                </div>
+
+                <!-- Twin Layout -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Gauge Ring + KPI Outcomes -->
+                    <div class="lg:col-span-5 bg-white border border-slate-200 shadow-sm rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-sm tracking-wide text-brand-800 uppercase mb-6">🏆 TAXA DE ÊXITO PLENO</h3>
+                            
+                            <div class="flex items-center justify-center mb-6">
+                                <div class="relative w-44 h-44 flex items-center justify-center">
+                                    <svg class="absolute w-full h-full transform -rotate-90">
+                                        <circle cx="88" cy="88" r="76" stroke="#f1f5f9" stroke-width="12" fill="transparent" />
+                                        <circle id="aba2-gauge-circle" cx="88" cy="88" r="76" stroke="#10b981" stroke-width="12" fill="transparent" 
+                                                stroke-dasharray="477.5" stroke-dashoffset="0" />
+                                    </svg>
+                                    <div class="text-center z-10">
+                                        <span id="aba2-gauge-pct" class="text-4.5xl font-black text-slate-800 tracking-tight">...</span>
+                                        <span class="text-[9px] text-emerald-600 block font-bold uppercase mt-1">De Êxito da Defesa</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-emerald-50/50 border border-emerald-100 rounded-xl p-4 text-center">
+                                    <span class="text-[10px] uppercase font-bold text-emerald-700 block">Favoráveis</span>
+                                    <p id="aba2-fav" class="text-3xl font-black text-emerald-600 mt-1">...</p>
+                                </div>
+                                <div class="bg-rose-50/50 border border-rose-100 rounded-xl p-4 text-center">
+                                    <span class="text-[10px] uppercase font-bold text-rose-700 block">Desfavoráveis</span>
+                                    <p id="aba2-des" class="text-3xl font-black text-rose-600 mt-1">...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed font-semibold">
+                            A atuação estratégica do escritório garantiu a blindagem jurídica qualificada como Improcedentes ou Extintas.
+                        </div>
+                    </div>
+
+                    <!-- Matriz de Causa de Pedir Cruzada -->
+                    <div class="lg:col-span-7 bg-white border border-slate-200 shadow-sm rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-sm tracking-wide text-brand-800 uppercase mb-4">⚖️ CAUSA DE PEDIR CRUZADA COM RESULTADO</h3>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-slate-200 text-left text-xs text-slate-600">
+                                    <thead>
+                                        <tr class="text-slate-500 uppercase tracking-wider text-[10px] border-b border-slate-200 font-bold">
+                                            <th class="py-3 px-2">Causa de Pedir</th>
+                                            <th class="py-3 px-2 text-center font-bold text-brand-600">Total</th>
+                                            <th class="py-3 px-2 text-center text-emerald-600 font-bold">Favorável</th>
+                                            <th class="py-3 px-2 text-center text-slate-500 font-bold">Parcial s/ Ônus</th>
+                                            <th class="py-3 px-2 text-center text-rose-600 font-bold">Desfavorável</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="aba2-table-causes" class="divide-y divide-slate-100 font-semibold">
+                                        <!-- Dynamic rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Row: Juízes Cruzados -->
+                <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-6">
+                    <h3 class="font-extrabold text-sm text-brand-800 uppercase tracking-wider mb-4">🏛️ RELAÇÃO DE MAGISTRADOS E RESULTADOS (BA)</h3>
+                    <div id="aba2-juizes-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Dynamic juizes -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= STREAMING_CHUNK: Definindo template da Aba 3... ================= -->
+            <!-- ================= ABA 3: SESSÕES DE JULGAMENTO - DE ================= -->
+            <div id="content-tab-3" class="hidden space-y-6">
+                <!-- Symmetrical to Aba 1 -->
+                <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-brand-500">Aba 3 • Segunda Instância (DE)</span>
+                        <h2 class="text-2xl font-extrabold text-brand-900 mt-1">Sessões de Julgamento — Demais Estados</h2>
+                        <p class="text-xs text-slate-500 mt-1">Análise de pautas de recursos de 2º Grau.</p>
+                    </div>
+                    <div class="px-5 py-2.5 bg-brand-50 border border-brand-100 rounded-xl text-center">
+                        <span class="text-xs text-slate-500 block font-semibold">Total de Processos</span>
+                        <span id="aba3-total-processes" class="text-2xl font-black text-brand-600">...</span>
+                    </div>
+                </div>
+
+                <!-- Main Layout Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Foco 2ºG (DE) -->
+                    <div class="lg:col-span-6 bg-white border border-slate-200 shadow-sm rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center pb-4 border-b border-slate-100 mb-6">
+                                <h3 class="font-extrabold text-sm tracking-wide text-brand-800 uppercase">📊 FOCO: RESULTADO EM 2ª INSTÂNCIA</h3>
+                                <span id="aba3-acordaos-count" class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-100 font-bold">...</span>
+                            </div>
+
+                            <!-- Outcomes Grid -->
+                            <div class="grid grid-cols-3 gap-4 mb-6">
+                                <div class="bg-emerald-50/50 border border-emerald-100 rounded-xl p-4 text-center">
+                                    <span class="text-[10px] uppercase font-bold text-emerald-700 block">Favoráveis</span>
+                                    <p id="aba3-fav" class="text-3xl font-black text-emerald-600 mt-1">...</p>
+                                </div>
+                                <div class="bg-rose-50/50 border border-rose-100 rounded-xl p-4 text-center">
+                                    <span class="text-[10px] uppercase font-bold text-rose-700 block">Desfavoráveis</span>
+                                    <p id="aba3-des" class="text-3xl font-black text-rose-600 mt-1">...</p>
+                                </div>
+                                <div class="bg-slate-50 border border-slate-100 rounded-xl p-4 text-center">
+                                    <span class="text-[10px] uppercase font-bold text-slate-600 block">Parcial s/ Ônus</span>
+                                    <p id="aba3-par" class="text-3xl font-black text-slate-700 mt-1">...</p>
+                                </div>
+                            </div>
+
+                            <!-- Progress bars comparison for 2ºG (DE) -->
+                            <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <h4 class="text-xs font-bold text-slate-600">Proporção Real dos Resultados (Total da Carteira)</h4>
+                                <div class="w-full bg-slate-200 h-3.5 rounded-full overflow-hidden flex" id="aba3-bar-container">
+                                    <!-- Dynamic -->
+                                </div>
+                                <div class="grid grid-cols-2 gap-y-2 text-[10px] text-slate-600 font-bold" id="aba3-legend-container">
+                                    <!-- Dynamic -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-500 flex justify-between items-center font-medium">
+                            <span id="aba3-inst1-resumo"><b>Histórico (1ª Instância):</b> ...</span>
+                        </div>
+                    </div>
+
+                    <!-- Causes of action Donut Chart with complete cross reference (DE) -->
+                    <div class="lg:col-span-6 bg-white border border-slate-200 shadow-sm rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-sm tracking-wide text-brand-800 uppercase mb-3">⚖️ MATRIZ DE CAUSAS DE PEDIR E RESULTADOS</h3>
+                            <div class="relative h-44 flex items-center justify-center mb-4 bg-slate-50/50 rounded-xl py-2 border border-slate-100">
+                                <canvas id="chart-de-causes"></canvas>
+                            </div>
+                            <div class="custom-scrollbar-container pr-1">
+                                <table class="min-w-full text-xs text-slate-600">
+                                    <thead>
+                                        <tr class="text-slate-500 border-b border-slate-200 text-[9px] uppercase tracking-wider text-left">
+                                            <th class="py-1">Causa de Pedir</th>
+                                            <th class="py-1 text-center font-bold text-brand-600">Total</th>
+                                            <th class="py-1 text-center text-emerald-600 font-bold">Fav</th>
+                                            <th class="py-1 text-center text-rose-600 font-bold">Des</th>
+                                            <th class="py-1 text-center text-indigo-600 font-bold">Pend</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="aba3-table-causes" class="divide-y divide-slate-100 font-semibold">
+                                        <!-- Dynamic Rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Row: Comarcas & Relatores Grid (DE) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Comarcas DE -->
+                    <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-6">
+                        <h3 class="font-extrabold text-sm text-brand-800 uppercase tracking-wider mb-4">🏛️ TODAS AS COMARCAS (DE)</h3>
+                        <div id="aba3-comarcas-list" class="custom-scrollbar-container space-y-3.5 pr-1">
+                            <!-- Dynamic -->
+                        </div>
+                    </div>
+
+                    <!-- Relatores DE with detailed splits -->
+                    <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-6">
+                        <h3 class="font-extrabold text-sm text-brand-800 uppercase tracking-wider mb-4">👨‍⚖️ TODOS OS RELATORES E RESULTADOS (DE)</h3>
+                        <div id="aba3-relatores-list" class="custom-scrollbar-container space-y-4 pr-1">
+                            <!-- Dynamic -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= STREAMING_CHUNK: Definindo template da Aba 4... ================= -->
+            <!-- ================= ABA 4: DECISÕES 1º GRAU - DE ================= -->
+            <div id="content-tab-4" class="hidden space-y-6">
+                <!-- Symmetrical to Aba 2 -->
+                <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-brand-500">Aba 4 • Primeiro Grau (DE)</span>
+                        <h2 class="text-2xl font-extrabold text-brand-900 mt-1">Decisões de 1º Grau — Demais Estados</h2>
+                        <p class="text-xs text-slate-500 mt-1">Sessão dedicada ao monitoramento e à apuração de sentenças de primeira instância nas comarcas do DE.</p>
+                    </div>
+                    <div class="px-5 py-2.5 bg-brand-50 border border-brand-100 rounded-xl text-center">
+                        <span class="text-xs text-slate-500 block font-semibold">Total de Sentenças</span>
+                        <span id="aba4-total-sentences" class="text-2xl font-black text-brand-600">...</span>
+                    </div>
+                </div>
+
+                <!-- Twin Layout -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Gauge Ring + KPI Outcomes (DE) -->
+                    <div class="lg:col-span-5 bg-white border border-slate-200 shadow-sm rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-sm tracking-wide text-brand-800 uppercase mb-6">🏆 TAXA DE SUCESSO COMBINADO</h3>
+                            
+                            <div class="flex items-center justify-center mb-6">
+                                <div class="relative w-44 h-44 flex items-center justify-center">
+                                    <svg class="absolute w-full h-full transform -rotate-90">
+                                        <circle cx="88" cy="88" r="76" stroke="#f1f5f9" stroke-width="12" fill="transparent" />
+                                        <circle id="aba4-gauge-circle" cx="88" cy="88" r="76" stroke="#10b981" stroke-width="12" fill="transparent" 
+                                                stroke-dasharray="477.5" stroke-dashoffset="0" />
+                                    </svg>
+                                    <div class="text-center z-10">
+                                        <span id="aba4-gauge-pct" class="text-4.5xl font-black text-slate-800 tracking-tight">...</span>
+                                        <span class="text-[9px] text-emerald-600 block font-bold uppercase mt-1">De Sucesso da Defesa</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="bg-emerald-50/50 border border-emerald-100 rounded-xl p-2.5 text-center">
+                                    <span class="text-[9px] uppercase font-bold text-emerald-700 block">Favorável</span>
+                                    <p id="aba4-fav" class="text-2xl font-black text-emerald-600 mt-1">...</p>
+                                </div>
+                                <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-center">
+                                    <span class="text-[9px] uppercase font-bold text-slate-600 block">Parcial s/Ônus</span>
+                                    <p id="aba4-par" class="text-2xl font-black text-slate-700 mt-1">...</p>
+                                </div>
+                                <div class="bg-rose-50/50 border border-rose-100 rounded-xl p-2.5 text-center">
+                                    <span class="text-[9px] uppercase font-bold text-rose-700 block">Desfavorável</span>
+                                    <p id="aba4-des" class="text-2xl font-black text-rose-600 mt-1">...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed font-semibold">
+                            Consistência operacional expressiva de primeira instância nas praças regionais fora da Bahia.
+                        </div>
+                    </div>
+
+                    <!-- Matriz de Causa de Pedir Cruzada (DE) -->
+                    <div class="lg:col-span-7 bg-white border border-slate-200 shadow-sm rounded-2xl p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-sm tracking-wide text-brand-800 uppercase mb-4">⚖️ CAUSA DE PEDIR CRUZADA COM RESULTADO</h3>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-slate-200 text-left text-xs text-slate-600">
+                                    <thead>
+                                        <tr class="text-slate-500 uppercase tracking-wider text-[10px] border-b border-slate-200 font-bold">
+                                            <th class="py-3 px-2">Causa de Pedir</th>
+                                            <th class="py-3 px-2 text-center font-bold text-brand-600">Total</th>
+                                            <th class="py-3 px-2 text-center text-emerald-600 font-bold">Favorável</th>
+                                            <th class="py-3 px-2 text-center text-slate-500 font-bold">Parcial s/ Ônus</th>
+                                            <th class="py-3 px-2 text-center text-rose-600 font-bold">Desfavorável</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="aba4-table-causes" class="divide-y divide-slate-100 font-semibold">
+                                        <!-- Dynamic -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Row: Juízes Cruzados (DE) -->
+                <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-6">
+                    <h3 class="font-extrabold text-sm text-brand-800 uppercase tracking-wider mb-4">🏛️ RELAÇÃO DE MAGISTRADOS E RESULTADOS (DE)</h3>
+                    <div id="aba4-juizes-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Dynamic -->
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-slate-200 py-6 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs space-y-2 text-slate-500 font-bold">
+                <p>Relatório preparado estrategicamente para a mesa tática.</p>
+                <p class="text-[10px] text-slate-400">© <span id="footer-year">2026</span> Martorelli Advogados • Base de Dados Oficial: <span id="footer-filename">SESSÕES DE JULGAMENTO + DECISÕES - ATUALIZADO (version 1).xlsb.xlsx</span></p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        let charts = {};
+
+        // Executar inicializações no carregamento da janela
+        window.onload = function() {
+            // Inicializar metadados globais
+            document.getElementById('header-filename').textContent = DASHBOARD_DATA.meta.dataArquivo;
+            document.querySelectorAll('#footer-filename').forEach(el => el.textContent = DASHBOARD_DATA.meta.dataArquivo);
+            document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+            // Renderizar Abas de forma reativa baseada no Objeto de Dados
+            renderAba1();
+            renderAba2();
+            renderAba3();
+            renderAba4();
+
+            // Ativar Aba Inicial
+            switchTab(1);
+        }
+
+        // Troca de Abas
+        function switchTab(tabNum) {
+            for (let i = 1; i <= 4; i++) {
+                const tabBtn = document.getElementById(`tab-${i}`);
+                const tabContent = document.getElementById(`content-tab-${i}`);
+                
+                if (i === tabNum) {
+                    tabBtn.className = "py-2.5 px-4 rounded-lg font-extrabold text-xs md:text-sm whitespace-nowrap flex items-center gap-2 cursor-pointer transition-all bg-brand-600 text-white shadow-sm border border-brand-600";
+                    if (tabContent) tabContent.classList.remove('hidden');
+                } else {
+                    tabBtn.className = "py-2.5 px-4 rounded-lg font-bold text-xs md:text-sm whitespace-nowrap flex items-center gap-2 cursor-pointer transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent";
+                    if (tabContent) tabContent.classList.add('hidden');
+                }
+            }
+            initCharts(tabNum);
+        }
+
+        // =========================================================================
+        // MÉTODOS DE RENDERIZAÇÃO DE INTERFACE DINÂMICA
+        // =========================================================================
+
+        function renderAba1() {
+            const data = DASHBOARD_DATA.aba1;
+            document.getElementById('aba1-total-processes').textContent = data.totalProcessos;
+            
+            const totalAcordaos = data.instancia2.favoravel + data.instancia2.desfavoravel + data.instancia2.parcialSemOnus;
+            document.getElementById('aba1-acordaos-count').textContent = `${totalAcordaos} Acórdãos Mapeados`;
+            document.getElementById('aba1-fav').textContent = data.instancia2.favoravel;
+            document.getElementById('aba1-des').textContent = data.instancia2.desfavoravel;
+            document.getElementById('aba1-par').textContent = data.instancia2.parcialSemOnus;
+
+            // Histórico
+            document.getElementById('aba1-inst1-resumo').innerHTML = `<b>Histórico (1ª Instância):</b> ${data.instancia1.favoravel} Favoráveis, ${data.instancia1.desfavoravel} Desfavoráveis, ${data.instancia1.parcialComOnus} Parciais c/ Ônus, ${data.instancia1.parcialSemOnus} Parcial s/ Ônus.`;
+
+            // Proporções
+            const pctFav = ((data.instancia2.favoravel / data.totalProcessos) * 100).toFixed(1);
+            const pctPar = ((data.instancia2.parcialSemOnus / data.totalProcessos) * 100).toFixed(1);
+            const pctDes = ((data.instancia2.desfavoravel / data.totalProcessos) * 100).toFixed(1);
+            const pctPend = ((data.instancia2.pendente / data.totalProcessos) * 100).toFixed(1);
+            const pctOutros = ((data.instancia2.outros / data.totalProcessos) * 100).toFixed(1);
+
+            const barContainer = document.getElementById('aba1-bar-container');
+            barContainer.innerHTML = `
+                <div class="bg-emerald-500 h-full" style="width: ${pctFav}%" title="Favoráveis"></div>
+                <div class="bg-slate-400 h-full" style="width: ${pctPar}%" title="Parcial s/ Ônus"></div>
+                <div class="bg-rose-500 h-full" style="width: ${pctDes}%" title="Desfavoráveis"></div>
+                <div class="bg-indigo-400 h-full" style="width: ${pctPend}%" title="Pendentes"></div>
+                <div class="bg-slate-300 h-full" style="width: ${pctOutros}%" title="Outros"></div>
+            `;
+
+            const legendContainer = document.getElementById('aba1-legend-container');
+            legendContainer.innerHTML = `
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span> ${data.instancia2.favoravel} Favoráveis (${pctFav}%)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-slate-400 inline-block"></span> ${data.instancia2.parcialSemOnus} Parciais s/ Ônus (${pctPar}%)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-rose-500 inline-block"></span> ${data.instancia2.desfavoravel} Desfavoráveis (${pctDes}%)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-indigo-400 inline-block"></span> ${data.instancia2.pendente} Pendentes (${pctPend}%)</span>
+            `;
+
+            // Tabela de Causas de Pedir
+            const tbody = document.getElementById('aba1-table-causes');
+            tbody.innerHTML = '';
+            data.causasPedir.forEach(c => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="py-1.5 truncate max-w-[150px] text-slate-800" title="${c.nome}">${c.nome}</td>
+                        <td class="text-center text-brand-600 font-bold">${c.total}</td>
+                        <td class="text-center text-emerald-600 font-bold">${c.fav}</td>
+                        <td class="text-center text-rose-600 font-bold">${c.des}</td>
+                        <td class="text-center text-indigo-500 font-bold">${c.pend}</td>
+                    </tr>
+                `;
+            });
+
+            // Comarcas
+            const comList = document.getElementById('aba1-comarcas-list');
+            comList.innerHTML = '';
+            data.comarcas.forEach(c => {
+                comList.innerHTML += `
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-700 font-bold mb-1">
+                            <span>${c.nome}</span>
+                            <span class="text-brand-600">${c.total} processos</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-brand-600 h-full" style="width: ${c.pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Relatores
+            const relList = document.getElementById('aba1-relatores-list');
+            relList.innerHTML = '';
+            data.relatores.forEach(r => {
+                const totalJulg = r.fav + r.des;
+                const totalProcs = r.total;
+                const pctJulgados = ((totalJulg / totalProcs) * 100).toFixed(0);
+                const pctPendentes = ((r.pend / totalProcs) * 100).toFixed(0);
+                
+                relList.innerHTML += `
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div class="flex justify-between items-start text-xs mb-2">
+                            <div>
+                                <p class="font-extrabold text-slate-800">${r.nome}</p>
+                                <p class="text-[10px] font-bold text-brand-600">${r.total} Processos</p>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden flex">
+                                <div class="bg-emerald-500 h-full" style="width: ${pctJulgados}%" title="Julgados: ${totalJulg}"></div>
+                                <div class="bg-indigo-400 h-full" style="width: ${pctPendentes}%" title="Pendente: ${r.pend}"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-slate-600 flex-wrap gap-2 font-bold">
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-emerald-500"></span> Julgados: ${totalJulg} (${r.fav} Fav / ${r.des} Des)</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-indigo-400"></span> Pendentes: ${r.pend}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderAba2() {
+            const data = DASHBOARD_DATA.aba2;
+            document.getElementById('aba2-total-sentences').textContent = data.totalSentencas;
+            document.getElementById('aba2-fav').textContent = data.favoravel;
+            document.getElementById('aba2-des').textContent = data.desfavoravel;
+            document.getElementById('aba2-gauge-pct').textContent = `${data.pctExito}%`;
+
+            // Calcular offset do SVG círculo (dasharray total aproximado de 477.5)
+            const strokeDashOffset = 477.5 - (477.5 * data.pctExito) / 100;
+            document.getElementById('aba2-gauge-circle').setAttribute('stroke-dashoffset', strokeDashOffset);
+
+            // Causas de pedir cruzadas
+            const tbody = document.getElementById('aba2-table-causes');
+            tbody.innerHTML = '';
+            data.causasPedir.forEach(c => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="py-3 px-2 text-slate-800">${c.nome}</td>
+                        <td class="py-3 px-2 text-center text-slate-900">${c.total}</td>
+                        <td class="py-3 px-2 text-center text-emerald-600">${c.fav}</td>
+                        <td class="py-3 px-2 text-center text-slate-400">${c.parcial}</td>
+                        <td class="py-3 px-2 text-center text-rose-600">${c.des}</td>
+                    </tr>
+                `;
+            });
+
+            // Juizes
+            const juizesGrid = document.getElementById('aba2-juizes-list');
+            juizesGrid.innerHTML = '';
+            data.juizes.forEach(j => {
+                const pctFav = ((j.fav / j.total) * 100).toFixed(0);
+                const pctDes = ((j.des / j.total) * 100).toFixed(0);
+                juizesGrid.innerHTML += `
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <div class="flex justify-between items-start text-xs mb-2">
+                            <div>
+                                <p class="font-extrabold text-slate-800">${j.nome}</p>
+                                <p class="text-[10px] text-slate-500 font-bold">${j.cargo}</p>
+                            </div>
+                            <span class="text-xs font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-100">${j.total} Decisões</span>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden flex">
+                                <div class="bg-emerald-500 h-full" style="width: ${pctFav}%" title="Favorável: ${j.fav}"></div>
+                                <div class="bg-rose-500 h-full" style="width: ${pctDes}%" title="Desfavorável: ${j.des}"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-slate-500 flex-wrap font-bold">
+                                <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Fav: ${j.fav} (${pctFav}%)</span>
+                                <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Des: ${j.des} (${pctDes}%)</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderAba3() {
+            const data = DASHBOARD_DATA.aba3;
+            document.getElementById('aba3-total-processes').textContent = data.totalProcessos;
+            
+            const totalAcordaos = data.instancia2.favoravel + data.instancia2.desfavoravel + data.instancia2.parcialSemOnus;
+            document.getElementById('aba3-acordaos-count').textContent = `${totalAcordaos} Acórdãos Mapeados`;
+            document.getElementById('aba3-fav').textContent = data.instancia2.favoravel;
+            document.getElementById('aba3-des').textContent = data.instancia2.desfavoravel;
+            document.getElementById('aba3-par').textContent = data.instancia2.parcialSemOnus;
+
+            // Histórico
+            document.getElementById('aba3-inst1-resumo').innerHTML = `<b>Histórico (1ª Instância):</b> ${data.instancia1.favoravel} Favoráveis, ${data.instancia1.desfavoravel} Desfavoráveis, ${data.instancia1.parcialComOnus} Parciais c/ Ônus, ${data.instancia1.parcialSemOnus} Parcial s/ Ônus.`;
+
+            // Proporções
+            const pctFav = ((data.instancia2.favoravel / data.totalProcessos) * 100).toFixed(1);
+            const pctPar = ((data.instancia2.parcialSemOnus / data.totalProcessos) * 100).toFixed(1);
+            const pctDes = ((data.instancia2.desfavoravel / data.totalProcessos) * 100).toFixed(1);
+            const pctPend = ((data.instancia2.pendente / data.totalProcessos) * 100).toFixed(1);
+            const pctOutros = ((data.instancia2.outros / data.totalProcessos) * 100).toFixed(1);
+
+            const barContainer = document.getElementById('aba3-bar-container');
+            barContainer.innerHTML = `
+                <div class="bg-emerald-500 h-full" style="width: ${pctFav}%" title="Favoráveis"></div>
+                <div class="bg-slate-400 h-full" style="width: ${pctPar}%" title="Parcial s/ Ônus"></div>
+                <div class="bg-rose-500 h-full" style="width: ${pctDes}%" title="Desfavoráveis"></div>
+                <div class="bg-indigo-400 h-full" style="width: ${pctPend}%" title="Pendentes"></div>
+                <div class="bg-slate-300 h-full" style="width: ${pctOutros}%" title="Outros"></div>
+            `;
+
+            const legendContainer = document.getElementById('aba3-legend-container');
+            legendContainer.innerHTML = `
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span> ${data.instancia2.favoravel} Favoráveis (${pctFav}%)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-slate-400 inline-block"></span> ${data.instancia2.parcialSemOnus} Parciais s/ Ônus (${pctPar}%)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-rose-500 inline-block"></span> ${data.instancia2.desfavoravel} Desfavoráveis (${pctDes}%)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-indigo-400 inline-block"></span> ${data.instancia2.pendente} Pendentes (${pctPend}%)</span>
+            `;
+
+            // Tabela de Causas de Pedir
+            const tbody = document.getElementById('aba3-table-causes');
+            tbody.innerHTML = '';
+            data.causasPedir.forEach(c => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="py-1.5 truncate max-w-[150px] text-slate-800" title="${c.nome}">${c.nome}</td>
+                        <td class="text-center text-brand-600 font-bold">${c.total}</td>
+                        <td class="text-center text-emerald-600 font-bold">${c.fav}</td>
+                        <td class="text-center text-rose-600 font-bold">${c.des}</td>
+                        <td class="text-center text-indigo-500 font-bold">${c.pend}</td>
+                    </tr>
+                `;
+            });
+
+            // Comarcas
+            const comList = document.getElementById('aba3-comarcas-list');
+            comList.innerHTML = '';
+            data.comarcas.forEach(c => {
+                comList.innerHTML += `
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-700 font-bold mb-1">
+                            <span>${c.nome}</span>
+                            <span class="text-brand-600">${c.total} processos</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-brand-600 h-full" style="width: ${c.pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Relatores
+            const relList = document.getElementById('aba3-relatores-list');
+            relList.innerHTML = '';
+            data.relatores.forEach(r => {
+                const totalJulg = r.fav + r.des;
+                const totalProcs = r.total;
+                const pctJulgados = ((totalJulg / totalProcs) * 100).toFixed(0);
+                const pctPendentes = ((r.pend / totalProcs) * 100).toFixed(0);
+                
+                relList.innerHTML += `
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div class="flex justify-between items-start text-xs mb-2">
+                            <div>
+                                <p class="font-extrabold text-slate-800">${r.nome}</p>
+                                <p class="text-[10px] font-bold text-brand-600">${r.total} Processos</p>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden flex">
+                                <div class="bg-emerald-500 h-full" style="width: ${pctJulgados}%" title="Julgados: ${totalJulg}"></div>
+                                <div class="bg-indigo-400 h-full" style="width: ${pctPendentes}%" title="Pendente: ${r.pend}"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-slate-600 flex-wrap gap-2 font-bold">
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-emerald-500"></span> Julgados: ${totalJulg} (${r.fav} Fav / ${r.des} Des)</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-indigo-400"></span> Pendentes: ${r.pend}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderAba4() {
+            const data = DASHBOARD_DATA.aba4;
+            document.getElementById('aba4-total-sentences').textContent = data.totalSentencas;
+            document.getElementById('aba4-fav').textContent = data.favoravel;
+            document.getElementById('aba4-par').textContent = data.parcialSemOnus;
+            document.getElementById('aba4-des').textContent = data.desfavoravel;
+            document.getElementById('aba4-gauge-pct').textContent = `${data.pctExito}%`;
+
+            const strokeDashOffset = 477.5 - (477.5 * data.pctExito) / 100;
+            document.getElementById('aba4-gauge-circle').setAttribute('stroke-dashoffset', strokeDashOffset);
+
+            // Causas de pedir cruzadas
+            const tbody = document.getElementById('aba4-table-causes');
+            tbody.innerHTML = '';
+            data.causasPedir.forEach(c => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="py-3 px-2 text-slate-800">${c.nome}</td>
+                        <td class="py-3 px-2 text-center text-slate-900">${c.total}</td>
+                        <td class="py-3 px-2 text-center text-emerald-600">${c.fav}</td>
+                        <td class="py-3 px-2 text-center text-slate-500">${c.parcial}</td>
+                        <td class="py-3 px-2 text-center text-rose-600">${c.des}</td>
+                    </tr>
+                `;
+            });
+
+            // Juizes
+            const juizesGrid = document.getElementById('aba4-juizes-list');
+            juizesGrid.innerHTML = '';
+            data.juizes.forEach(j => {
+                const pctFav = ((j.fav / j.total) * 100).toFixed(0);
+                const pctPar = ((j.parcial / j.total) * 100).toFixed(0);
+                const pctDes = ((j.des / j.total) * 100).toFixed(0);
+                
+                juizesGrid.innerHTML += `
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <div class="flex justify-between items-start text-xs mb-2">
+                            <div>
+                                <p class="font-extrabold text-slate-800">${j.nome}</p>
+                                <p class="text-[10px] text-slate-500 font-bold">${j.cargo}</p>
+                            </div>
+                            <span class="text-xs font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-100">${j.total} Decisões</span>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden flex">
+                                <div class="bg-emerald-500 h-full" style="width: ${pctFav}%" title="Favorável: ${j.fav}"></div>
+                                <div class="bg-slate-400 h-full" style="width: ${pctPar}%" title="Parcial s/ Ônus: ${j.parcial}"></div>
+                                <div class="bg-rose-500 h-full" style="width: ${pctDes}%" title="Desfavorável: ${j.des}"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-slate-500 flex-wrap font-bold">
+                                <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Fav: ${j.fav} (${pctFav}%)</span>
+                                <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Parcial s/ Ônus: ${j.parcial} (${pctPar}%)</span>
+                                <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Des: ${j.des} (${pctDes}%)</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ================= STREAMING_CHUNK: Instanciando gráficos de rosca dinamicamente... =================
+        function initCharts(tabNum) {
+            // Aba 1 Causes Chart
+            if (tabNum === 1 && !charts.baCauses) {
+                const data = DASHBOARD_DATA.aba1.causasPedir;
+                const ctxBa = document.getElementById('chart-ba-causes').getContext('2d');
+                charts.baCauses = new Chart(ctxBa, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.map(c => c.nome),
+                        datasets: [{
+                            data: data.map(c => c.total),
+                            backgroundColor: [
+                                '#77127B', '#E80070', '#1D4F91', '#8b5cf6', '#f59e0b', '#06b6d4', '#ec4899', '#94a3b8'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#ffffff',
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        cutout: '72%'
+                    }
+                });
+            }
+
+            // Aba 3 Causes Chart
+            if (tabNum === 3 && !charts.deCauses) {
+                const data = DASHBOARD_DATA.aba3.causasPedir;
+                const ctxDe = document.getElementById('chart-de-causes').getContext('2d');
+                charts.deCauses = new Chart(ctxDe, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.map(c => c.nome),
+                        datasets: [{
+                            data: data.map(c => c.total),
+                            backgroundColor: [
+                                '#77127B', '#E80070', '#1D4F91', '#8b5cf6', '#f59e0b', '#06b6d4', '#ec4899', '#94a3b8'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#ffffff',
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        cutout: '72%'
+                    }
+                });
+            }
+        }
+
+        // ================= STREAMING_CHUNK: Construindo exportador programático de dados... =================
+        // Exportar resumo consolidado baseado nos dados reais dinâmicos
+        function copiarResumo() {
+            const a1 = DASHBOARD_DATA.aba1;
+            const a2 = DASHBOARD_DATA.aba2;
+            const a3 = DASHBOARD_DATA.aba3;
+            const a4 = DASHBOARD_DATA.aba4;
+
+            const text = `RESUMO DE DESEMPENHO EXECUTIVO JURÍDICO
+Mesa Tática • Escritório Martorelli
+Base Oficial de Monitoramento: ${DASHBOARD_DATA.meta.dataArquivo}
+
+1. ABA 1: SESSÕES DE JULGAMENTO - BA (Total: ${a1.totalProcessos} Processos)
+- Foco em 2ª Instância: ${a1.instancia2.favoravel} Fav | ${a1.instancia2.desfavoravel} Desfav | ${a1.instancia2.parcialSemOnus} Parciais s/ Ônus | ${a1.instancia2.pendente} Pendentes
+- Top 3 Causas de Pedir:
+  ${a1.causasPedir.slice(0,3).map(c => `* ${c.nome}: ${c.total} (Fav: ${c.fav}, Des: ${c.des}, Pend: ${c.pend})`).join('\n  ')}
+- Comarcas Atendidas: ${a1.comarcas.map(c => `${c.nome} (${c.total})`).join(', ')}
+
+2. ABA 2: DECISÕES DE 1º GRAU - BA (Total: ${a2.totalSentencas} Sentenças)
+- Taxa de Êxito Pleno: ${a2.pctExito}% de Sentenças Favoráveis (${a2.favoravel} processos)
+- Causas Cruzadas:
+  ${a2.causasPedir.map(c => `* ${c.nome}: ${c.total} (Fav: ${c.fav}, Des: ${c.des})`).join('\n  ')}
+
+3. ABA 3: SESSÕES DE JULGAMENTO - DE (Total: ${a3.totalProcessos} Processos)
+- Foco em 2ª Instância: ${a3.instancia2.favoravel} Fav | ${a3.instancia2.desfavoravel} Desfav | ${a3.instancia2.parcialSemOnus} Parciais s/ Ônus | ${a3.instancia2.pendente} Pendentes
+- Top 3 Causas de Pedir:
+  ${a3.causasPedir.slice(0,3).map(c => `* ${c.nome}: ${c.total} (Fav: ${c.fav}, Des: ${c.des}, Pend: ${c.pend})`).join('\n  ')}
+- Comarcas DE: ${a3.comarcas.map(c => `${c.nome} (${c.total})`).join(', ')}
+
+4. ABA 4: DECISÕES DE 1º GRAU - DE (Total: ${a4.totalSentencas} Sentenças)
+- Taxa de Sucesso Combinada: ${a4.pctExito}% (${a4.favoravel} Fav, ${a4.parcialSemOnus} Parcial s/ Ônus, ${a4.desfavoravel} Des)
+- Principais Ofensores Cruzados:
+  ${a4.causasPedir.slice(0,3).map(c => `* ${c.nome}: ${c.total} (Fav: ${c.fav}, Des: ${c.des})`).join('\n  ')}`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    const alertBanner = document.getElementById('copy-alert');
+                    alertBanner.classList.remove('hidden');
+                    setTimeout(() => {
+                        alertBanner.classList.add('hidden');
+                    }, 3000);
+                }
+            } catch (err) {
+                console.error('Falha ao exportar:', err);
+            }
+            document.body.removeChild(textarea);
+        }
+    </script>
+</body>
+</html>
